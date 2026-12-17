@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lmoh Cosmetique — بطاقة الأختام الرقمية</title>
   <meta name="theme-color" content="#d4af37" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230c0c0f'/%3E%3Ctext x='256' y='305' text-anchor='middle' font-size='190' font-family='Arial,sans-serif' font-weight='bold' fill='%23d4af37'%3EL%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
@@ -71,3 +69,296 @@
       color: var(--text);
       font-size: 1rem;
       margin-bottom: 12px;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn-gold { background: var(--gold); color: #111; }
+    .btn-dark { background: var(--card-2); color: var(--text); border: 1px solid #343440; }
+    .btn-green { background: var(--ok); color: #08130c; }
+    .loyalty-card {
+      margin-top: 14px;
+      background: linear-gradient(145deg, #231e10, #141419);
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .badge {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .counter { font-size: 1.5rem; font-weight: 800; color: var(--gold); }
+    .stamps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 16px 0; }
+    .stamp-slot {
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(212, 175, 55, 0.45);
+      background: rgba(255, 255, 255, 0.02);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+    .stamp-slot.filled { border: 2px solid var(--gold); background: var(--gold); color: #111; }
+    .stamp-slot.gift { border-style: solid; border-color: var(--gold); background: var(--gold-soft); color: var(--gold); }
+    .qr-box { background: #fff; padding: 12px; border-radius: 14px; width: fit-content; margin: 14px auto 6px; }
+    .msg { padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; margin-bottom: 10px; display: none; }
+    .msg.show { display: block; }
+    .msg.ok { background: rgba(34, 197, 94, 0.15); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .msg.err { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .install-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card-2);
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    #reader { margin-bottom: 12px; border-radius: 12px; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1 class="brand">Lmoh Cosmetique</h1>
+      <p class="subtitle">بطاقة الأختام الرقمية • 10 أختام = هدية</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabClient" onclick="switchTab('client')">واجهة الزبون</button>
+      <button class="tab-btn" id="tabAdmin" onclick="switchTab('admin')">إدارة المحل</button>
+    </div>
+
+    <section class="panel active" id="panelClient">
+      <label for="searchInput">رقم الهاتف أو رمز العضوية (مثال: LC-101)</label>
+      <input id="searchInput" type="text" placeholder="0550000000 أو LC-101" />
+      <button class="btn btn-gold" onclick="findCard()">عرض بطاقتي وأختامي</button>
+      <div id="clientMsg" class="msg"></div>
+      <div id="clientCardView"></div>
+      <div class="install-box">
+        <strong>إضافة البطاقة للشاشة الرئيسية:</strong><br />
+        • <strong>أندرويد (Chrome):</strong> القائمة <code>⋮</code> ثم <em>إضافة إلى الشاشة الرئيسية</em>.<br />
+        • <strong>آيفون (Safari):</strong> زر المشاركة ثم <em>إضافة إلى الشاشة الرئيسية</em>.
+      </div>
+    </section>
+
+    <section class="panel" id="panelAdmin">
+      <div id="adminLock">
+        <label for="pinInput">رمز الدخول الخاص بالمحل (PIN)</label>
+        <input id="pinInput" type="password" placeholder="أدخل الرمز السري" />
+        <button class="btn btn-gold" onclick="unlockAdmin()">دخول الإدارة</button>
+      </div>
+
+      <div id="adminArea" style="display:none;">
+        <div id="adminMsg" class="msg"></div>
+        <button class="btn btn-dark" onclick="startScanner()">مسح QR الزبون بالكاميرا</button>
+        <button class="btn btn-dark" onclick="stopScanner()">إيقاف الكاميرا</button>
+        <div id="reader"></div>
+
+        <label for="adminCardCode">رمز البطاقة أو رقم الهاتف</label>
+        <input id="adminCardCode" type="text" placeholder="LC-101" />
+        <button class="btn btn-green" onclick="addStamp()">+1 إضافة ختم الآن</button>
+        <button class="btn btn-dark" onclick="resetCardStamps()">تصفير البطاقة بعد تسليم الهدية</button>
+
+        <hr style="border-color:#2a2a35; margin:16px 0;" />
+        <h3 style="margin:0 0 10px; font-size:1rem; color:var(--gold);">إضافة زبون جديد</h3>
+        <label for="newName">اسم الزبون</label>
+        <input id="newName" type="text" placeholder="مثال: أمين" />
+        <label for="newPhone">رقم الهاتف</label>
+        <input id="newPhone" type="tel" placeholder="0660000000" />
+        <button class="btn btn-gold" onclick="createClient()">إنشاء بطاقة جديدة</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const BASE_URL = "https://rahmoniferhat-cloud.github.io/Lmoh-Cosm-tique/";
+    const MAX_STAMPS = 10;
+    const SHOP_PIN = "13252008";
+    const STORAGE_KEY = "lmoh_loyalty_cards_v2";
+    let html5QrCode = null;
+
+    function getCardUrl(code) {
+      return `${BASE_URL}?card=${encodeURIComponent(code)}`;
+    }
+
+    function loadCards() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+      const initial = [{ code: "LC-101", name: "زبون تجريبي", phone: "0550000000", stamps: 0, lastStampDate: "" }];
+      saveCards(initial);
+      return initial;
+    }
+
+    function saveCards(cards) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+    }
+
+    function showMsg(elId, text, type = "ok") {
+      const el = document.getElementById(elId);
+      el.textContent = text;
+      el.className = `msg show ${type}`;
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tabClient").classList.toggle("active", tab === "client");
+      document.getElementById("tabAdmin").classList.toggle("active", tab === "admin");
+      document.getElementById("panelClient").classList.toggle("active", tab === "client");
+      document.getElementById("panelAdmin").classList.toggle("active", tab === "admin");
+      if (tab !== "admin") stopScanner();
+    }
+
+    function renderCardHtml(card) {
+      const stamps = Number(card.stamps || 0);
+      let slotsHtml = "";
+      for (let i = 1; i <= MAX_STAMPS; i++) {
+        const isFilled = i <= stamps;
+        const isGiftSlot = i === MAX_STAMPS && !isFilled;
+        const cls = isFilled ? "stamp-slot filled" : (isGiftSlot ? "stamp-slot gift" : "stamp-slot");
+        const content = isFilled ? "✓" : (i === MAX_STAMPS ? "🎁" : i);
+        slotsHtml += `<div class="${cls}">${content}</div>`;
+      }
+      const giftStatus = stamps >= MAX_STAMPS
+        ? `<div class="badge" style="background:rgba(34,197,94,0.2);color:#86efac;">مبروك! الهدية جاهزة للاستبدال</div>`
+        : `<div class="badge">باقي ${MAX_STAMPS - stamps} أختام للهدية</div>`;
+
+      return `
+        <div class="loyalty-card">
+          <div class="card-top">
+            <span class="badge">${card.code}</span>
+            <span class="counter">${stamps}/${MAX_STAMPS}</span>
+          </div>
+          <div style="font-size:1.1rem;font-weight:700;">${card.name}</div>
+          <div style="color:var(--muted);font-size:0.88rem;margin-bottom:8px;">الهاتف: ${card.phone}</div>
+          ${giftStatus}
+          <div class="stamps-grid">${slotsHtml}</div>
+          <div class="qr-box" id="qr-${card.code}"></div>
+          <button class="btn btn-dark" style="margin-top:8px;" onclick="copyCardLink('${card.code}')">نسخ رابطي المباشر</button>
+          <div style="text-align:center;font-size:0.8rem;color:var(--muted);">امسح الرمز عند المحاسب لتسجيل الختم</div>
+        </div>
+      `;
+    }
+
+    async function copyCardLink(code) {
+      const link = getCardUrl(code);
+      try {
+        await navigator.clipboard.writeText(link);
+        showMsg("clientMsg", "تم نسخ الرابط المباشر للبطاقة.");
+      } catch (_) {
+        showMsg("clientMsg", link);
+      }
+    }
+
+    function findCard(presetQuery = "") {
+      const q = (presetQuery || document.getElementById("searchInput").value).trim().toLowerCase();
+      if (!q) return showMsg("clientMsg", "أدخل رقم الهاتف أو رمز البطاقة أولًا.", "err");
+      const card = loadCards().find(c => c.code.toLowerCase() === q || c.phone.toLowerCase() === q);
+      if (!card) {
+        document.getElementById("clientCardView").innerHTML = "";
+        return showMsg("clientMsg", "لم يتم العثور على بطاقة بهذا الرقم أو الرمز.", "err");
+      }
+      document.getElementById("clientMsg").className = "msg";
+      document.getElementById("clientCardView").innerHTML = renderCardHtml(card);
+      new QRCode(document.getElementById(`qr-${card.code}`), { text: getCardUrl(card.code), width: 132, height: 132 });
+    }
+
+    function unlockAdmin() {
+      if (document.getElementById("pinInput").value.trim() !== SHOP_PIN) return alert("رمز الإدارة غير صحيح");
+      document.getElementById("adminLock").style.display = "none";
+      document.getElementById("adminArea").style.display = "block";
+    }
+
+    function extractCodeFromScan(text) {
+      try {
+        const parsed = new URL(text.trim());
+        return (parsed.searchParams.get("card") || text).trim();
+      } catch (_) { return text.trim(); }
+    }
+
+    function addStamp() {
+      const codeOrPhone = document.getElementById("adminCardCode").value.trim().toLowerCase();
+      const cards = loadCards();
+      const card = cards.find(c => c.code.toLowerCase() === codeOrPhone || c.phone.toLowerCase() === codeOrPhone);
+      if (!card) return showMsg("adminMsg", "البطاقة غير موجودة.", "err");
+      const today = new Date().toISOString().slice(0, 10);
+      if (card.lastStampDate === today) return showMsg("adminMsg", "تم تسجيل ختم لهذه البطاقة اليوم بالفعل.", "err");
+      if (card.stamps >= MAX_STAMPS) return showMsg("adminMsg", "البطاقة مكتملة (10/10).", "err");
+      card.stamps += 1;
+      card.lastStampDate = today;
+      saveCards(cards);
+      showMsg("adminMsg", `تمت إضافة ختم للبطاقة ${card.code} — الرصيد: ${card.stamps}/${MAX_STAMPS}`);
+    }
+
+    function resetCardStamps() {
+      const codeOrPhone = document.getElementById("adminCardCode").value.trim().toLowerCase();
+      const cards = loadCards();
+      const card = cards.find(c => c.code.toLowerCase() === codeOrPhone || c.phone.toLowerCase() === codeOrPhone);
+      if (!card) return showMsg("adminMsg", "البطاقة غير موجودة.", "err");
+      card.stamps = 0;
+      card.lastStampDate = "";
+      saveCards(cards);
+      showMsg("adminMsg", `تم تصفير البطاقة ${card.code} إلى 0/${MAX_STAMPS}.`);
+    }
+
+    function createClient() {
+      const name = document.getElementById("newName").value.trim();
+      const phone = document.getElementById("newPhone").value.trim();
+      if (!name || !phone) return showMsg("adminMsg", "أدخل اسم الزبون ورقم هاتفه.", "err");
+      const cards = loadCards();
+      const code = `LC-${101 + cards.length}`;
+      cards.push({ code, name, phone, stamps: 0, lastStampDate: "" });
+      saveCards(cards);
+      document.getElementById("adminCardCode").value = code;
+      document.getElementById("newName").value = "";
+      document.getElementById("newPhone").value = "";
+      showMsg("adminMsg", `تم إنشاء البطاقة ${code} باسم ${name}.`);
+    }
+
+    async function startScanner() {
+      if (html5QrCode) return;
+      html5QrCode = new Html5Qrcode("reader");
+      try {
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: 220 },
+          (decodedText) => {
+            const code = extractCodeFromScan(decodedText);
+            document.getElementById("adminCardCode").value = code;
+            showMsg("adminMsg", `تم قراءة الرمز: ${code}`);
+            stopScanner();
+          },
+          () => {}
+        );
+      } catch (_) {
+        showMsg("adminMsg", "تعذر فتح الكاميرا. تأكد من الصلاحية واستخدام HTTPS.", "err");
+        html5QrCode = null;
+      }
+    }
+
+    async function stopScanner() {
+      if (!html5QrCode) return;
+      try { await html5QrCode.stop(); html5QrCode.clear(); } catch (_) {}
+      html5QrCode = null;
+    }
+
+    const urlCard = new URLSearchParams(window.location.search).get("card");
+    if (urlCard) { document.getElementById("searchInput").value = urlCard; findCard(urlCard); }
+  </script>
+</body>
+</html>
