@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lmoh Cosmétique - بطاقة الوفاء</title>
+  <style>
+    :root {
+      --bg: #111111;
+      --card: #1c1c1c;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --text: #f5f5f5;
+      --muted: #a3a3a3;
+      --ok: #22c55e;
+      --danger: #ef4444;
+      --border: #2e2e2e;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .header {
+      text-align: center;
+      background: linear-gradient(145deg, #221d10, #161616);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .brand {
+      color: var(--gold);
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--gold);
+      color: #111;
+      border-color: var(--gold);
+    }
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .panel.active { display: block; }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 10px;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #383838;
+      background: #121212;
+      color: var(--text);
+      font-size: 15px;
+    }
+    .btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: none;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .btn-gold { background: var(--gold); color: #111; }
+    .btn-dark { background: #2b2b2b; color: var(--text); border: 1px solid #404040; }
+    .btn-red { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .card-box {
+      margin-top: 14px;
+      background: linear-gradient(135deg, #272112, #151515);
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .points-big {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--gold);
+      margin: 6px 0;
+    }
+    .qr-wrap {
+      text-align: center;
+      margin-top: 12px;
+      background: #fff;
+      padding: 12px;
+      border-radius: 12px;
+    }
+    .qr-wrap img { width: 150px; height: 150px; }
+    .client-item {
+      border: 1px solid var(--border);
+      background: #141414;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .row-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .mini-btn {
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 1px solid #3a3a3a;
+      background: #222;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .msg {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--ok);
+      min-height: 18px;
+    }
+    .err { color: #f87171; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1 class="brand">Lmoh Cosmétique</h1>
+      <div class="sub">بطاقة الوفاء الرقمية • عطور زيتية وكوسميتيك</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabClient" onclick="switchTab('client')">واجهة الزبون</button>
+      <button class="tab-btn" id="tabAdmin" onclick="switchTab('admin')">إدارة المحل</button>
+    </div>
+
+    <!-- واجهة الزبون -->
+    <div class="panel active" id="panelClient">
+      <label>رقم الهاتف أو رمز الزبون</label>
+      <input type="text" id="lookupInput" placeholder="مثال: 0661000000 أو LC-101" />
+      <button class="btn btn-gold" onclick="findClient()">عرض بطاقتي ونقاطي</button>
+      <div id="clientResult"></div>
+    </div>
+
+    <!-- واجهة الإدارة -->
+    <div class="panel" id="panelAdmin">
+      <div id="adminLoginBox">
+        <label>كلمة سر الإدارة</label>
+        <input type="password" id="adminPassInput" placeholder="أدخل كلمة السر (الافتراضية: 1234)" />
+        <button class="btn btn-gold" onclick="unlockAdmin()">دخول للإدارة</button>
+        <div class="msg err" id="loginErr"></div>
+      </div>
+
+      <div id="adminDashboard" style="display:none;">
+        <h3 style="margin:0 0 8px; color:var(--gold);">إضافة زبون جديد</h3>
+        <label>اسم الزبون</label>
+        <input type="text" id="newName" placeholder="اسم الزبون" />
+        <label>رقم الهاتف</label>
+        <input type="text" id="newPhone" placeholder="06..." />
+        <label>نقاط البداية</label>
+        <input type="number" id="newPoints" value="0" min="0" />
+        <button class="btn btn-gold" onclick="addClient()">إضافة الزبون</button>
+        <div class="msg" id="adminMsg"></div>
+
+        <hr style="border-color:#2b2b2b; margin:16px 0;" />
+
+        <label>بحث عن زبون لتعديل النقاط</label>
+        <input type="text" id="searchAdmin" oninput="renderClientsList()" placeholder="ابحث بالاسم أو الرقم..." />
+        <div id="clientsList"></div>
+
+        <button class="btn btn-dark" onclick="lockAdmin()">خروج من الإدارة</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "lmoh_cosmetique_loyalty_v1";
+    const PASS_KEY = "lmoh_cosmetique_admin_pass_v1";
+
+    function getPass() {
+      return localStorage.getItem(PASS_KEY) || "1234";
+    }
+
+    function loadClients() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+      const initial = [
+        { code: "LC-101", name: "زبون تجريبي", phone: "0550000000", points: 25 }
+      ];
+      saveClients(initial);
+      return initial;
+    }
+
+    function saveClients(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tabClient").classList.toggle("active", tab === "client");
+      document.getElementById("tabAdmin").classList.toggle("active", tab === "admin");
+      document.getElementById("panelClient").classList.toggle("active", tab === "client");
+      document.getElementById("panelAdmin").classList.toggle("active", tab === "admin");
+      if (tab === "admin") renderClientsList();
+    }
+
+    function findClient() {
+      const q = document.getElementById("lookupInput").value.trim().toLowerCase();
+      const box = document.getElementById("clientResult");
+      if (!q) {
+        box.innerHTML = `<div class="msg err">اكتب رقم الهاتف أو الرمز أولاً.</div>`;
+        return;
+      }
+      const clients = loadClients();
+      const c = clients.find(x => x.phone.toLowerCase() === q || x.code.toLowerCase() === q);
+      if (!c) {
+        box.innerHTML = `<div class="msg err">لم يتم العثور على بطاقة بهذا الرقم أو الرمز.</div>`;
+        return;
+      }
+      const qrData = encodeURIComponent(`LMOH|${c.code}|${c.phone}|PTS:${c.points}`);
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${qrData}`;
+
+      box.innerHTML = `
+        <div class="card-box">
+          <div style="font-size:13px; color:#d4af37;">بطاقة عضو • ${c.code}</div>
+          <div style="font-size:19px; font-weight:800; margin-top:4px;">${c.name}</div>
+          <div style="font-size:13px; color:#b5b5b5;">الهاتف: ${c.phone}</div>
+          <div class="points-big">${c.points} نقطة</div>
+          <div class="qr-wrap">
+            <img src="${qrUrl}" alt="QR Code" />
+            <div style="color:#111; font-size:12px; font-weight:700; margin-top:6px;">${c.code}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function unlockAdmin() {
+      const val = document.getElementById("adminPassInput").value;
+      const err = document.getElementById("loginErr");
+      if (val === getPass()) {
+        err.textContent = "";
+        document.getElementById("adminLoginBox").style.display = "none";
+        document.getElementById("adminDashboard").style.display = "block";
+        renderClientsList();
+      } else {
+        err.textContent = "كلمة السر غير صحيحة.";
+      }
+    }
+
+    function lockAdmin() {
+      document.getElementById("adminPassInput").value = "";
+      document.getElementById("adminDashboard").style.display = "none";
+      document.getElementById("adminLoginBox").style.display = "block";
+    }
+
+    function addClient() {
+      const name = document.getElementById("newName").value.trim();
+      const phone = document.getElementById("newPhone").value.trim();
+      const points = parseInt(document.getElementById("newPoints").value, 10) || 0;
+      const msg = document.getElementById("adminMsg");
+
+      if (!name || !phone) {
+        msg.className = "msg err";
+        msg.textContent = "أدخل اسم الزبون ورقم الهاتف.";
+        return;
+      }
+
+      const clients = loadClients();
+      if (clients.some(x => x.phone === phone)) {
+        msg.className = "msg err";
+        msg.textContent = "هذا الرقم مسجل من قبل.";
+        return;
+      }
+
+      const code = "LC-" + (101 + clients.length + Math.floor(Math.random() * 89));
+      clients.unshift({ code, name, phone, points: Math.max(0, points) });
+      saveClients(clients);
+
+      document.getElementById("newName").value = "";
+      document.getElementById("newPhone").value = "";
+      document.getElementById("newPoints").value = "0";
+      msg.className = "msg";
+      msg.textContent = `تمت إضافة ${name} برمز ${code}`;
+      renderClientsList();
+    }
+
+    function changePoints(code, delta) {
+      const clients = loadClients();
+      const idx = clients.findIndex(x => x.code === code);
+      if (idx === -1) return;
+      clients[idx].points = Math.max(0, clients[idx].points + delta);
+      saveClients(clients);
+      renderClientsList();
+    }
+
+    function deleteClient(code) {
+      const clients = loadClients().filter(x => x.code !== code);
+      saveClients(clients);
+      renderClientsList();
+    }
+
+    function renderClientsList() {
+      const q = (document.getElementById("searchAdmin")?.value || "").trim().toLowerCase();
+      const list = document.getElementById("clientsList");
+      const clients = loadClients().filter(c =>
+        c.name.toLowerCase().includes(q) ||
+        c.phone.toLowerCase().includes(q) ||
+        c.code.toLowerCase().includes(q)
+      );
+
+      if (!clients.length) {
+        list.innerHTML = `<div class="sub" style="margin-top:10px;">لا يوجد زبائن مطابقون.</div>`;
+        return;
+      }
+
+      list.innerHTML = clients.map(c => `
+        <div class="client-item">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <strong>${c.name}</strong> <span style="color:var(--gold); font-size:12px;">(${c.code})</span>
+              <div class="sub" style="margin:2px 0 0;">${c.phone}</div>
+            </div>
+            <div style="font-size:18px; font-weight:800; color:var(--gold);">${c.points} ن</div>
+          </div>
+          <div class="row-actions">
+            <button class="mini-btn" onclick="changePoints('${c.code}', 5)">+5 نقاط</button>
+            <button class="mini-btn" onclick="changePoints('${c.code}', -5)">-5 نقاط</button>
+            <button class="mini-btn btn-red" onclick="deleteClient('${c.code}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
