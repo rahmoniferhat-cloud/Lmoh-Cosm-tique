@@ -207,27 +207,65 @@
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = "lmoh_cosmetique_loyalty_v1";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      update,
+      remove,
+      onValue,
+      get
+    } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDTo3H4Ghb9V5RMMi4ReJilagmIYWpzl6Y",
+      authDomain: "lmoh-cosmetics.firebaseapp.com",
+      databaseURL: "https://lmoh-cosmetics-default-rtdb.firebaseio.com",
+      projectId: "lmoh-cosmetics",
+      storageBucket: "lmoh-cosmetics.firebasestorage.app",
+      messagingSenderId: "248120551166",
+      appId: "1:248120551166:web:c04b11cf8354abcb1027af",
+      measurementId: "G-WZM8ZYXY7K"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const clientsRef = ref(db, "clients");
+
     const PASS_KEY = "lmoh_cosmetique_admin_pass_v1";
+    let clientsCache = [];
+    let isLoaded = false;
 
     function getPass() {
       return localStorage.getItem(PASS_KEY) || "1234";
     }
 
-    function loadClients() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
-      const initial = [
-        { code: "LC-101", name: "زبون تجريبي", phone: "0550000000", points: 25 }
-      ];
-      saveClients(initial);
-      return initial;
+    async function ensureInitialClient() {
+      const snap = await get(clientsRef);
+      if (!snap.exists()) {
+        const sampleCode = "LC-101";
+        await set(ref(db, `clients/${sampleCode}`), {
+          code: sampleCode,
+          name: "زبون تجريبي",
+          phone: "0550000000",
+          points: 25
+        });
+      }
     }
 
-    function saveClients(data) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    }
+    ensureInitialClient();
+
+    onValue(clientsRef, (snapshot) => {
+      const val = snapshot.val();
+      clientsCache = val ? Object.values(val) : [];
+      isLoaded = true;
+      if (document.getElementById("panelAdmin").classList.contains("active") &&
+          document.getElementById("adminDashboard").style.display === "block") {
+        renderClientsList();
+      }
+    });
 
     function switchTab(tab) {
       document.getElementById("tabClient").classList.toggle("active", tab === "client");
@@ -244,8 +282,14 @@
         box.innerHTML = `<div class="msg err">اكتب رقم الهاتف أو الرمز أولاً.</div>`;
         return;
       }
-      const clients = loadClients();
-      const c = clients.find(x => x.phone.toLowerCase() === q || x.code.toLowerCase() === q);
+      if (!isLoaded) {
+        box.innerHTML = `<div class="msg">جاري تحميل البيانات من قاعدة البيانات...</div>`;
+        return;
+      }
+      const c = clientsCache.find(x =>
+        String(x.phone || "").toLowerCase() === q ||
+        String(x.code || "").toLowerCase() === q
+      );
       if (!c) {
         box.innerHTML = `<div class="msg err">لم يتم العثور على بطاقة بهذا الرقم أو الرمز.</div>`;
         return;
@@ -286,7 +330,7 @@
       document.getElementById("adminLoginBox").style.display = "block";
     }
 
-    function addClient() {
+    async function addClient() {
       const name = document.getElementById("newName").value.trim();
       const phone = document.getElementById("newPhone").value.trim();
       const points = parseInt(document.getElementById("newPoints").value, 10) || 0;
@@ -298,47 +342,56 @@
         return;
       }
 
-      const clients = loadClients();
-      if (clients.some(x => x.phone === phone)) {
+      if (clientsCache.some(x => String(x.phone) === phone)) {
         msg.className = "msg err";
         msg.textContent = "هذا الرقم مسجل من قبل.";
         return;
       }
 
-      const code = "LC-" + (101 + clients.length + Math.floor(Math.random() * 89));
-      clients.unshift({ code, name, phone, points: Math.max(0, points) });
-      saveClients(clients);
+      let code = "LC-" + (101 + clientsCache.length + Math.floor(Math.random() * 89));
+      while (clientsCache.some(x => x.code === code)) {
+        code = "LC-" + Math.floor(100 + Math.random() * 900);
+      }
 
-      document.getElementById("newName").value = "";
-      document.getElementById("newPhone").value = "";
-      document.getElementById("newPoints").value = "0";
-      msg.className = "msg";
-      msg.textContent = `تمت إضافة ${name} برمز ${code}`;
-      renderClientsList();
+      const safePoints = Math.max(0, points);
+
+      try {
+        await set(ref(db, `clients/${code}`), {
+          code,
+          name,
+          phone,
+          points: safePoints
+        });
+
+        document.getElementById("newName").value = "";
+        document.getElementById("newPhone").value = "";
+        document.getElementById("newPoints").value = "0";
+        msg.className = "msg";
+        msg.textContent = `تمت إضافة ${name} برمز ${code}`;
+      } catch (e) {
+        msg.className = "msg err";
+        msg.textContent = "تعذر الحفظ في قاعدة البيانات. تحقق من قواعد Firebase.";
+      }
     }
 
-    function changePoints(code, delta) {
-      const clients = loadClients();
-      const idx = clients.findIndex(x => x.code === code);
-      if (idx === -1) return;
-      clients[idx].points = Math.max(0, clients[idx].points + delta);
-      saveClients(clients);
-      renderClientsList();
+    async function changePoints(code, delta) {
+      const client = clientsCache.find(x => x.code === code);
+      if (!client) return;
+      const nextPoints = Math.max(0, (Number(client.points) || 0) + delta);
+      await update(ref(db, `clients/${code}`), { points: nextPoints });
     }
 
-    function deleteClient(code) {
-      const clients = loadClients().filter(x => x.code !== code);
-      saveClients(clients);
-      renderClientsList();
+    async function deleteClient(code) {
+      await remove(ref(db, `clients/${code}`));
     }
 
     function renderClientsList() {
       const q = (document.getElementById("searchAdmin")?.value || "").trim().toLowerCase();
       const list = document.getElementById("clientsList");
-      const clients = loadClients().filter(c =>
-        c.name.toLowerCase().includes(q) ||
-        c.phone.toLowerCase().includes(q) ||
-        c.code.toLowerCase().includes(q)
+      const clients = clientsCache.filter(c =>
+        String(c.name || "").toLowerCase().includes(q) ||
+        String(c.phone || "").toLowerCase().includes(q) ||
+        String(c.code || "").toLowerCase().includes(q)
       );
 
       if (!clients.length) {
@@ -363,6 +416,15 @@
         </div>
       `).join("");
     }
+
+    window.switchTab = switchTab;
+    window.findClient = findClient;
+    window.unlockAdmin = unlockAdmin;
+    window.lockAdmin = lockAdmin;
+    window.addClient = addClient;
+    window.changePoints = changePoints;
+    window.deleteClient = deleteClient;
+    window.renderClientsList = renderClientsList;
   </script>
 </body>
 </html>
