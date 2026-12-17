@@ -3,57 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lmoh Cosmétique - بطاقة الوفاء</title>
+  <title>Lmoh Cosmetique — بطاقة الأختام الرقمية</title>
+  <meta name="theme-color" content="#d4af37" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230c0c0f'/%3E%3Ctext x='256' y='305' text-anchor='middle' font-size='190' font-family='Arial,sans-serif' font-weight='bold' fill='%23d4af37'%3EL%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
     :root {
-      --bg: #111111;
-      --card: #1c1c1c;
+      --bg: #0c0c0f;
+      --card: #16161c;
+      --card-2: #1f1f27;
       --gold: #d4af37;
       --gold-soft: rgba(212, 175, 55, 0.14);
-      --text: #f5f5f5;
-      --muted: #a3a3a3;
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
       --ok: #22c55e;
-      --danger: #ef4444;
-      --border: #2e2e2e;
+      --err: #ef4444;
+      --border: rgba(212, 175, 55, 0.25);
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: var(--bg);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1d190e 0%, var(--bg) 55%);
       color: var(--text);
+      min-height: 100vh;
       padding: 16px;
     }
-    .wrap {
-      max-width: 480px;
-      margin: 0 auto;
-    }
+    .app { max-width: 480px; margin: 0 auto; }
     .header {
-      text-align: center;
-      background: linear-gradient(145deg, #221d10, #161616);
-      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 18px;
+      padding: 16px;
+      text-align: center;
       margin-bottom: 14px;
     }
-    .brand {
-      color: var(--gold);
-      font-size: 22px;
-      font-weight: 800;
-      margin: 0;
-    }
-    .sub {
-      color: var(--muted);
-      font-size: 13px;
-      margin-top: 4px;
-    }
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
+    .brand { color: var(--gold); font-size: 1.35rem; font-weight: 800; margin: 0; }
+    .subtitle { color: var(--muted); font-size: 0.88rem; margin: 6px 0 0; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .tab-btn {
-      padding: 11px;
+      padding: 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--card);
@@ -61,370 +52,22 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .tab-btn.active {
-      background: var(--gold);
-      color: #111;
-      border-color: var(--gold);
-    }
+    .tab-btn.active { background: var(--gold); color: #111; border-color: var(--gold); }
     .panel {
       display: none;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 16px;
     }
     .panel.active { display: block; }
-    label {
-      display: block;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      margin-top: 10px;
-    }
-    input, select {
+    label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; }
+    input {
       width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid #383838;
-      background: #121212;
-      color: var(--text);
-      font-size: 15px;
-    }
-    .btn {
-      width: 100%;
-      margin-top: 12px;
-      padding: 12px;
-      border: none;
-      border-radius: 11px;
-      font-weight: 800;
-      font-size: 15px;
-      cursor: pointer;
-    }
-    .btn-gold { background: var(--gold); color: #111; }
-    .btn-dark { background: #2b2b2b; color: var(--text); border: 1px solid #404040; }
-    .btn-red { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
-    .card-box {
-      margin-top: 14px;
-      background: linear-gradient(135deg, #272112, #151515);
-      border: 1px solid var(--gold);
-      border-radius: 16px;
-      padding: 16px;
-    }
-    .points-big {
-      font-size: 32px;
-      font-weight: 900;
-      color: var(--gold);
-      margin: 6px 0;
-    }
-    .qr-wrap {
-      text-align: center;
-      margin-top: 12px;
-      background: #fff;
-      padding: 12px;
+      padding: 12px 14px;
       border-radius: 12px;
-    }
-    .qr-wrap img { width: 150px; height: 150px; }
-    .client-item {
-      border: 1px solid var(--border);
-      background: #141414;
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-    .row-actions {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .mini-btn {
-      padding: 8px 6px;
-      border-radius: 8px;
-      border: 1px solid #3a3a3a;
-      background: #222;
+      border: 1px solid #32323d;
+      background: var(--card-2);
       color: var(--text);
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .msg {
-      margin-top: 10px;
-      font-size: 13px;
-      color: var(--ok);
-      min-height: 18px;
-    }
-    .err { color: #f87171; }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <div class="header">
-      <h1 class="brand">Lmoh Cosmétique</h1>
-      <div class="sub">بطاقة الوفاء الرقمية • عطور زيتية وكوسميتيك</div>
-    </div>
-
-    <div class="tabs">
-      <button class="tab-btn active" id="tabClient" onclick="switchTab('client')">واجهة الزبون</button>
-      <button class="tab-btn" id="tabAdmin" onclick="switchTab('admin')">إدارة المحل</button>
-    </div>
-
-    <!-- واجهة الزبون -->
-    <div class="panel active" id="panelClient">
-      <label>رقم الهاتف أو رمز الزبون</label>
-      <input type="text" id="lookupInput" placeholder="مثال: 0661000000 أو LC-101" />
-      <button class="btn btn-gold" onclick="findClient()">عرض بطاقتي ونقاطي</button>
-      <div id="clientResult"></div>
-    </div>
-
-    <!-- واجهة الإدارة -->
-    <div class="panel" id="panelAdmin">
-      <div id="adminLoginBox">
-        <label>كلمة سر الإدارة</label>
-        <input type="password" id="adminPassInput" placeholder="أدخل كلمة السر (الافتراضية: 1234)" />
-        <button class="btn btn-gold" onclick="unlockAdmin()">دخول للإدارة</button>
-        <div class="msg err" id="loginErr"></div>
-      </div>
-
-      <div id="adminDashboard" style="display:none;">
-        <h3 style="margin:0 0 8px; color:var(--gold);">إضافة زبون جديد</h3>
-        <label>اسم الزبون</label>
-        <input type="text" id="newName" placeholder="اسم الزبون" />
-        <label>رقم الهاتف</label>
-        <input type="text" id="newPhone" placeholder="06..." />
-        <label>نقاط البداية</label>
-        <input type="number" id="newPoints" value="0" min="0" />
-        <button class="btn btn-gold" onclick="addClient()">إضافة الزبون</button>
-        <div class="msg" id="adminMsg"></div>
-
-        <hr style="border-color:#2b2b2b; margin:16px 0;" />
-
-        <label>بحث عن زبون لتعديل النقاط</label>
-        <input type="text" id="searchAdmin" oninput="renderClientsList()" placeholder="ابحث بالاسم أو الرقم..." />
-        <div id="clientsList"></div>
-
-        <button class="btn btn-dark" onclick="lockAdmin()">خروج من الإدارة</button>
-      </div>
-    </div>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
-    import {
-      getDatabase,
-      ref,
-      set,
-      update,
-      remove,
-      onValue,
-      get
-    } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDTo3H4Ghb9V5RMMi4ReJilagmIYWpzl6Y",
-      authDomain: "lmoh-cosmetics.firebaseapp.com",
-      databaseURL: "https://lmoh-cosmetics-default-rtdb.firebaseio.com",
-      projectId: "lmoh-cosmetics",
-      storageBucket: "lmoh-cosmetics.firebasestorage.app",
-      messagingSenderId: "248120551166",
-      appId: "1:248120551166:web:c04b11cf8354abcb1027af",
-      measurementId: "G-WZM8ZYXY7K"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const clientsRef = ref(db, "clients");
-
-    const PASS_KEY = "lmoh_cosmetique_admin_pass_v1";
-    let clientsCache = [];
-    let isLoaded = false;
-
-    function getPass() {
-      return localStorage.getItem(PASS_KEY) || "1234";
-    }
-
-    async function ensureInitialClient() {
-      const snap = await get(clientsRef);
-      if (!snap.exists()) {
-        const sampleCode = "LC-101";
-        await set(ref(db, `clients/${sampleCode}`), {
-          code: sampleCode,
-          name: "زبون تجريبي",
-          phone: "0550000000",
-          points: 25
-        });
-      }
-    }
-
-    ensureInitialClient();
-
-    onValue(clientsRef, (snapshot) => {
-      const val = snapshot.val();
-      clientsCache = val ? Object.values(val) : [];
-      isLoaded = true;
-      if (document.getElementById("panelAdmin").classList.contains("active") &&
-          document.getElementById("adminDashboard").style.display === "block") {
-        renderClientsList();
-      }
-    });
-
-    function switchTab(tab) {
-      document.getElementById("tabClient").classList.toggle("active", tab === "client");
-      document.getElementById("tabAdmin").classList.toggle("active", tab === "admin");
-      document.getElementById("panelClient").classList.toggle("active", tab === "client");
-      document.getElementById("panelAdmin").classList.toggle("active", tab === "admin");
-      if (tab === "admin") renderClientsList();
-    }
-
-    function findClient() {
-      const q = document.getElementById("lookupInput").value.trim().toLowerCase();
-      const box = document.getElementById("clientResult");
-      if (!q) {
-        box.innerHTML = `<div class="msg err">اكتب رقم الهاتف أو الرمز أولاً.</div>`;
-        return;
-      }
-      if (!isLoaded) {
-        box.innerHTML = `<div class="msg">جاري تحميل البيانات من قاعدة البيانات...</div>`;
-        return;
-      }
-      const c = clientsCache.find(x =>
-        String(x.phone || "").toLowerCase() === q ||
-        String(x.code || "").toLowerCase() === q
-      );
-      if (!c) {
-        box.innerHTML = `<div class="msg err">لم يتم العثور على بطاقة بهذا الرقم أو الرمز.</div>`;
-        return;
-      }
-      const qrData = encodeURIComponent(`LMOH|${c.code}|${c.phone}|PTS:${c.points}`);
-      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${qrData}`;
-
-      box.innerHTML = `
-        <div class="card-box">
-          <div style="font-size:13px; color:#d4af37;">بطاقة عضو • ${c.code}</div>
-          <div style="font-size:19px; font-weight:800; margin-top:4px;">${c.name}</div>
-          <div style="font-size:13px; color:#b5b5b5;">الهاتف: ${c.phone}</div>
-          <div class="points-big">${c.points} نقطة</div>
-          <div class="qr-wrap">
-            <img src="${qrUrl}" alt="QR Code" />
-            <div style="color:#111; font-size:12px; font-weight:700; margin-top:6px;">${c.code}</div>
-          </div>
-        </div>
-      `;
-    }
-
-    function unlockAdmin() {
-      const val = document.getElementById("adminPassInput").value;
-      const err = document.getElementById("loginErr");
-      if (val === getPass()) {
-        err.textContent = "";
-        document.getElementById("adminLoginBox").style.display = "none";
-        document.getElementById("adminDashboard").style.display = "block";
-        renderClientsList();
-      } else {
-        err.textContent = "كلمة السر غير صحيحة.";
-      }
-    }
-
-    function lockAdmin() {
-      document.getElementById("adminPassInput").value = "";
-      document.getElementById("adminDashboard").style.display = "none";
-      document.getElementById("adminLoginBox").style.display = "block";
-    }
-
-    async function addClient() {
-      const name = document.getElementById("newName").value.trim();
-      const phone = document.getElementById("newPhone").value.trim();
-      const points = parseInt(document.getElementById("newPoints").value, 10) || 0;
-      const msg = document.getElementById("adminMsg");
-
-      if (!name || !phone) {
-        msg.className = "msg err";
-        msg.textContent = "أدخل اسم الزبون ورقم الهاتف.";
-        return;
-      }
-
-      if (clientsCache.some(x => String(x.phone) === phone)) {
-        msg.className = "msg err";
-        msg.textContent = "هذا الرقم مسجل من قبل.";
-        return;
-      }
-
-      let code = "LC-" + (101 + clientsCache.length + Math.floor(Math.random() * 89));
-      while (clientsCache.some(x => x.code === code)) {
-        code = "LC-" + Math.floor(100 + Math.random() * 900);
-      }
-
-      const safePoints = Math.max(0, points);
-
-      try {
-        await set(ref(db, `clients/${code}`), {
-          code,
-          name,
-          phone,
-          points: safePoints
-        });
-
-        document.getElementById("newName").value = "";
-        document.getElementById("newPhone").value = "";
-        document.getElementById("newPoints").value = "0";
-        msg.className = "msg";
-        msg.textContent = `تمت إضافة ${name} برمز ${code}`;
-      } catch (e) {
-        msg.className = "msg err";
-        msg.textContent = "تعذر الحفظ في قاعدة البيانات. تحقق من قواعد Firebase.";
-      }
-    }
-
-    async function changePoints(code, delta) {
-      const client = clientsCache.find(x => x.code === code);
-      if (!client) return;
-      const nextPoints = Math.max(0, (Number(client.points) || 0) + delta);
-      await update(ref(db, `clients/${code}`), { points: nextPoints });
-    }
-
-    async function deleteClient(code) {
-      await remove(ref(db, `clients/${code}`));
-    }
-
-    function renderClientsList() {
-      const q = (document.getElementById("searchAdmin")?.value || "").trim().toLowerCase();
-      const list = document.getElementById("clientsList");
-      const clients = clientsCache.filter(c =>
-        String(c.name || "").toLowerCase().includes(q) ||
-        String(c.phone || "").toLowerCase().includes(q) ||
-        String(c.code || "").toLowerCase().includes(q)
-      );
-
-      if (!clients.length) {
-        list.innerHTML = `<div class="sub" style="margin-top:10px;">لا يوجد زبائن مطابقون.</div>`;
-        return;
-      }
-
-      list.innerHTML = clients.map(c => `
-        <div class="client-item">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div>
-              <strong>${c.name}</strong> <span style="color:var(--gold); font-size:12px;">(${c.code})</span>
-              <div class="sub" style="margin:2px 0 0;">${c.phone}</div>
-            </div>
-            <div style="font-size:18px; font-weight:800; color:var(--gold);">${c.points} ن</div>
-          </div>
-          <div class="row-actions">
-            <button class="mini-btn" onclick="changePoints('${c.code}', 5)">+5 نقاط</button>
-            <button class="mini-btn" onclick="changePoints('${c.code}', -5)">-5 نقاط</button>
-            <button class="mini-btn btn-red" onclick="deleteClient('${c.code}')">حذف</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    window.switchTab = switchTab;
-    window.findClient = findClient;
-    window.unlockAdmin = unlockAdmin;
-    window.lockAdmin = lockAdmin;
-    window.addClient = addClient;
-    window.changePoints = changePoints;
-    window.deleteClient = deleteClient;
-    window.renderClientsList = renderClientsList;
-  </script>
-</body>
-</html>
+      font-size: 1rem;
+      margin-bottom: 12px;
